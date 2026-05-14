@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>音楽クイズ 200問版</title>
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8398161859137802"
+crossorigin="anonymous"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+padding:20px;
+background:#0f172a;
+font-family:Arial,sans-serif;
+color:white;
+text-align:center;
+}
+.container{
+max-width:850px;
+margin:auto;
+background:#1e293b;
+padding:25px;
+border-radius:20px;
+}
+h1{color:#facc15}
+.question{font-size:24px;margin:25px 0;font-weight:bold}
+.choice-btn{
+display:block;
+width:100%;
+margin:10px 0;
+padding:14px;
+border:none;
+border-radius:12px;
+background:#2563eb;
+color:white;
+font-size:17px;
+cursor:pointer;
+}
+.choice-btn:hover{background:#1d4ed8}
+.correct{background:#16a34a !important}
+.wrong{background:#dc2626 !important}
+.hidden{display:none}
+.start-btn{
+padding:14px 28px;
+border:none;
+border-radius:12px;
+background:#facc15;
+font-size:18px;
+font-weight:bold;
+cursor:pointer;
+}
+.progress{margin-bottom:15px;color:#d1d5db}
+.status{margin-top:15px;font-size:20px;font-weight:bold;min-height:30px}
+.ad-area{margin:20px 0}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>音楽クイズ 200問版</h1>
+
+<div class="ad-area">
+<ins class="adsbygoogle"
+style="display:block"
+data-ad-client="ca-pub-8398161859137802"
+data-ad-slot="5599163841"
+data-ad-format="auto"
+data-full-width-responsive="true"></ins>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+</div>
+
+<div id="startScreen">
+<p>全200問から50問をランダム出題！<br>同じ問題は出ません。</p>
+<button class="start-btn" onclick="startQuiz()">スタート</button>
+</div>
+
+<div id="quizScreen" class="hidden">
+<div class="progress" id="progress"></div>
+<div class="question" id="question"></div>
+<div id="choices"></div>
+<div class="status" id="status"></div>
+</div>
+
+<div id="resultScreen" class="hidden">
+<h2>結果発表</h2>
+<p id="resultText"></p>
+<button class="start-btn" onclick="startQuiz()">もう一度遊ぶ</button>
+</div>
+</div>
+
+<script>
+const quizData = [{"q": "「栄光の架橋」を歌っているアーティストは？", "a": "ゆず", "c": ["優里", "ZARD", "ゆず", "TWICE"]}, {"q": "SEKAI NO OWARI の代表曲として有名なのは？", "a": "RPG", "c": ["ポリリズム", "RPG", "Love so sweet", "水平線"]}, {"q": "「栄光の架橋」を歌っているアーティストは？", "a": "ゆず", "c": ["ゆず", "宇多田ヒカル", "倉木麻衣", "優里"]}, {"q": "Mr.Children の代表曲として有名なのは？", "a": "HANABI", "c": ["チェリー", "HANABI", "白日", "Pretender"]}, {"q": "「夜に駆ける」を歌っているアーティストは？", "a": "YOASOBI", "c": ["YOASOBI", "SMAP", "aiko", "米津玄師"]}, {"q": "B'z の代表曲として有名なのは？", "a": "ultra soul", "c": ["水平線", "チェリー", "世界に一つだけの花", "ultra soul"]}, {"q": "「世界に一つだけの花」を歌っているアーティストは？", "a": "SMAP", "c": ["SMAP", "Perfume", "倉木麻衣", "浜崎あゆみ"]}, {"q": "Ado の代表曲として有名なのは？", "a": "うっせぇわ", "c": ["Secret of my heart", "うっせぇわ", "栄光の架橋", "紅"]}, {"q": "「HANABI」を歌っているアーティストは？", "a": "Mr.Children", "c": ["福山雅治", "Mr.Children", "ZARD", "SEKAI NO OWARI"]}, {"q": "宇多田ヒカル の代表曲として有名なのは？", "a": "First Love", "c": ["First Love", "Lemon", "ultra soul", "HOWEVER"]}, {"q": "「ポリリズム」を歌っているアーティストは？", "a": "Perfume", "c": ["サザンオールスターズ", "YOASOBI", "ポルノグラフィティ", "Perfume"]}, {"q": "King Gnu の代表曲として有名なのは？", "a": "白日", "c": ["水平線", "Lemon", "Pretender", "白日"]}, {"q": "「Lemon」を歌っているアーティストは？", "a": "米津玄師", "c": ["米津玄師", "King Gnu", "Mrs. GREEN APPLE", "Vaundy"]}, {"q": "Ado の代表曲として有名なのは？", "a": "うっせぇわ", "c": ["チェリー", "うっせぇわ", "HANABI", "Pretender"]}, {"q": "「夜に駆ける」を歌っているアーティストは？", "a": "YOASOBI", "c": ["YOASOBI", "Mrs. GREEN APPLE", "ONE OK ROCK", "Mr.Children"]}, {"q": "Mr.Children の代表曲として有名なのは？", "a": "HANABI", "c": ["First Love", "HANABI", "Secret of my heart", "うっせぇわ"]}, {"q": "「白日」を歌っているアーティストは？", "a": "King Gnu", "c": ["安室奈美恵", "ポルノグラフィティ", "King Gnu", "YOASOBI"]}, {"q": "B'z の代表曲として有名なのは？", "a": "ultra soul", "c": ["白日", "前前前世", "ultra soul", "HANABI"]}, {"q": "「Lemon」を歌っているアーティストは？", "a": "米津玄師", "c": ["福山雅治", "Mr.Children", "米津玄師", "安室奈美恵"]}, {"q": "X JAPAN の代表曲として有名なのは？", "a": "紅", "c": ["紅", "世界に一つだけの花", "First Love", "ultra soul"]}, {"q": "「Pretender」を歌っているアーティストは？", "a": "Official髭男dism", "c": ["サカナクション", "SEKAI NO OWARI", "いきものがかり", "Official髭男dism"]}, {"q": "嵐 の代表曲として有名なのは？", "a": "Love so sweet", "c": ["夜に駆ける", "チェリー", "Love so sweet", "世界に一つだけの花"]}, {"q": "「うっせぇわ」を歌っているアーティストは？", "a": "Ado", "c": ["Ado", "SEKAI NO OWARI", "L'Arc〜en〜Ciel", "King Gnu"]}, {"q": "Ado の代表曲として有名なのは？", "a": "うっせぇわ", "c": ["Secret of my heart", "RPG", "うっせぇわ", "紅"]}, {"q": "「First Love」を歌っているアーティストは？", "a": "宇多田ヒカル", "c": ["TWICE", "宇多田ヒカル", "back number", "aiko"]}, {"q": "SMAP の代表曲として有名なのは？", "a": "世界に一つだけの花", "c": ["栄光の架橋", "RPG", "Love so sweet", "世界に一つだけの花"]}, {"q": "「世界に一つだけの花」を歌っているアーティストは？", "a": "SMAP", "c": ["ZARD", "安室奈美恵", "YOASOBI", "SMAP"]}, {"q": "Official髭男dism の代表曲として有名なのは？", "a": "Pretender", "c": ["栄光の架橋", "Pretender", "紅", "First Love"]}, {"q": "「Lemon」を歌っているアーティストは？", "a": "米津玄師", "c": ["米津玄師", "ORANGE RANGE", "Mr.Children", "倉木麻衣"]}, {"q": "米津玄師 の代表曲として有名なのは？", "a": "Lemon", "c": ["栄光の架橋", "世界に一つだけの花", "RPG", "Lemon"]}, {"q": "「First Love」を歌っているアーティストは？", "a": "宇多田ヒカル", "c": ["宇多田ヒカル", "秦基博", "BLACKPINK", "AKB48"]}, {"q": "Official髭男dism の代表曲として有名なのは？", "a": "Pretender", "c": ["水平線", "Pretender", "Love so sweet", "栄光の架橋"]}, {"q": "「ultra soul」を歌っているアーティストは？", "a": "B'z", "c": ["ZARD", "いきものがかり", "Official髭男dism", "B'z"]}, {"q": "ゆず の代表曲として有名なのは？", "a": "栄光の架橋", "c": ["栄光の架橋", "Love so sweet", "HANABI", "世界に一つだけの花"]}, {"q": "「紅」を歌っているアーティストは？", "a": "X JAPAN", "c": ["X JAPAN", "いきものがかり", "NiziU", "Official髭男dism"]}, {"q": "Official髭男dism の代表曲として有名なのは？", "a": "Pretender", "c": ["水平線", "Pretender", "Love so sweet", "HOWEVER"]}, {"q": "「Pretender」を歌っているアーティストは？", "a": "Official髭男dism", "c": ["X JAPAN", "Official髭男dism", "中島みゆき", "BTS"]}, {"q": "Perfume の代表曲として有名なのは？", "a": "ポリリズム", "c": ["栄光の架橋", "HOWEVER", "Secret of my heart", "ポリリズム"]}, {"q": "「Love so sweet」を歌っているアーティストは？", "a": "嵐", "c": ["平井堅", "AKB48", "嵐", "NiziU"]}, {"q": "YOASOBI の代表曲として有名なのは？", "a": "夜に駆ける", "c": ["夜に駆ける", "HOWEVER", "Wherever you are", "前前前世"]}, {"q": "「Love so sweet」を歌っているアーティストは？", "a": "嵐", "c": ["L'Arc〜en〜Ciel", "Official髭男dism", "嵐", "Superfly"]}, {"q": "X JAPAN の代表曲として有名なのは？", "a": "紅", "c": ["紅", "RPG", "Wherever you are", "Pretender"]}, {"q": "「ultra soul」を歌っているアーティストは？", "a": "B'z", "c": ["back number", "TWICE", "B'z", "ZARD"]}, {"q": "RADWIMPS の代表曲として有名なのは？", "a": "前前前世", "c": ["HANABI", "前前前世", "水平線", "Pretender"]}, {"q": "「世界に一つだけの花」を歌っているアーティストは？", "a": "SMAP", "c": ["米津玄師", "back number", "SMAP", "嵐"]}, {"q": "YOASOBI の代表曲として有名なのは？", "a": "夜に駆ける", "c": ["夜に駆ける", "前前前世", "ポリリズム", "白日"]}, {"q": "「水平線」を歌っているアーティストは？", "a": "back number", "c": ["米津玄師", "ゆず", "サカナクション", "back number"]}, {"q": "SEKAI NO OWARI の代表曲として有名なのは？", "a": "RPG", "c": ["白日", "RPG", "チェリー", "HOWEVER"]}, {"q": "「夜に駆ける」を歌っているアーティストは？", "a": "YOASOBI", "c": ["BLACKPINK", "YOASOBI", "TUBE", "あいみょん"]}, {"q": "Ado の代表曲として有名なのは？", "a": "うっせぇわ", "c": ["白日", "Secret of my heart", "うっせぇわ", "夜に駆ける"]}, {"q": "「Lemon」を歌っているアーティストは？", "a": "米津玄師", "c": ["ZARD", "L'Arc〜en〜Ciel", "米津玄師", "NiziU"]}, {"q": "Ado の代表曲として有名なのは？", "a": "うっせぇわ", "c": ["First Love", "夜に駆ける", "うっせぇわ", "前前前世"]}, {"q": "「水平線」を歌っているアーティストは？", "a": "back number", "c": ["back number", "ZARD", "あいみょん", "Perfume"]}, {"q": "Perfume の代表曲として有名なのは？", "a": "ポリリズム", "c": ["ポリリズム", "水平線", "夜に駆ける", "Secret of my heart"]}, {"q": "「前前前世」を歌っているアーティストは？", "a": "RADWIMPS", "c": ["優里", "L'Arc〜en〜Ciel", "サザンオールスターズ", "RADWIMPS"]}, {"q": "嵐 の代表曲として有名なのは？", "a": "Love so sweet", "c": ["水平線", "ultra soul", "RPG", "Love so sweet"]}, {"q": "「HANABI」を歌っているアーティストは？", "a": "Mr.Children", "c": ["GLAY", "Mr.Children", "BTS", "TWICE"]}, {"q": "ゆず の代表曲として有名なのは？", "a": "栄光の架橋", "c": ["栄光の架橋", "白日", "チェリー", "HANABI"]}, {"q": "「世界に一つだけの花」を歌っているアーティストは？", "a": "SMAP", "c": ["King Gnu", "米津玄師", "SMAP", "宇多田ヒカル"]}, {"q": "嵐 の代表曲として有名なのは？", "a": "Love so sweet", "c": ["First Love", "HANABI", "Love so sweet", "前前前世"]}, {"q": "「紅」を歌っているアーティストは？", "a": "X JAPAN", "c": ["安室奈美恵", "ELT", "Perfume", "X JAPAN"]}, {"q": "King Gnu の代表曲として有名なのは？", "a": "白日", "c": ["HANABI", "Pretender", "白日", "RPG"]}, {"q": "「Secret of my heart」を歌っているアーティストは？", "a": "倉木麻衣", "c": ["宇多田ヒカル", "倉木麻衣", "いきものがかり", "NiziU"]}, {"q": "嵐 の代表曲として有名なのは？", "a": "Love so sweet", "c": ["Love so sweet", "Wherever you are", "ポリリズム", "紅"]}, {"q": "「RPG」を歌っているアーティストは？", "a": "SEKAI NO OWARI", "c": ["福山雅治", "SEKAI NO OWARI", "米津玄師", "back number"]}, {"q": "嵐 の代表曲として有名なのは？", "a": "Love so sweet", "c": ["水平線", "RPG", "世界に一つだけの花", "Love so sweet"]}, {"q": "「Wherever you are」を歌っているアーティストは？", "a": "ONE OK ROCK", "c": ["Mrs. GREEN APPLE", "X JAPAN", "ZARD", "ONE OK ROCK"]}, {"q": "X JAPAN の代表曲として有名なのは？", "a": "紅", "c": ["HANABI", "紅", "Secret of my heart", "チェリー"]}, {"q": "「前前前世」を歌っているアーティストは？", "a": "RADWIMPS", "c": ["いきものがかり", "ORANGE RANGE", "RADWIMPS", "サザンオールスターズ"]}, {"q": "倉木麻衣 の代表曲として有名なのは？", "a": "Secret of my heart", "c": ["Secret of my heart", "ultra soul", "紅", "チェリー"]}, {"q": "「ポリリズム」を歌っているアーティストは？", "a": "Perfume", "c": ["back number", "Superfly", "Perfume", "ZARD"]}, {"q": "X JAPAN の代表曲として有名なのは？", "a": "紅", "c": ["紅", "栄光の架橋", "ポリリズム", "Secret of my heart"]}, {"q": "「白日」を歌っているアーティストは？", "a": "King Gnu", "c": ["秦基博", "SEKAI NO OWARI", "BLACKPINK", "King Gnu"]}, {"q": "B'z の代表曲として有名なのは？", "a": "ultra soul", "c": ["ポリリズム", "ultra soul", "紅", "HOWEVER"]}, {"q": "「前前前世」を歌っているアーティストは？", "a": "RADWIMPS", "c": ["SEKAI NO OWARI", "YOASOBI", "RADWIMPS", "AKB48"]}, {"q": "ONE OK ROCK の代表曲として有名なのは？", "a": "Wherever you are", "c": ["Wherever you are", "Love so sweet", "Lemon", "First Love"]}, {"q": "「Secret of my heart」を歌っているアーティストは？", "a": "倉木麻衣", "c": ["aiko", "サカナクション", "SMAP", "倉木麻衣"]}, {"q": "Mr.Children の代表曲として有名なのは？", "a": "HANABI", "c": ["チェリー", "Love so sweet", "HANABI", "ultra soul"]}, {"q": "「Love so sweet」を歌っているアーティストは？", "a": "嵐", "c": ["TUBE", "サザンオールスターズ", "嵐", "AKB48"]}, {"q": "スピッツ の代表曲として有名なのは？", "a": "チェリー", "c": ["夜に駆ける", "Lemon", "HANABI", "チェリー"]}, {"q": "「Love so sweet」を歌っているアーティストは？", "a": "嵐", "c": ["ZARD", "嵐", "Vaundy", "Perfume"]}, {"q": "Mr.Children の代表曲として有名なのは？", "a": "HANABI", "c": ["前前前世", "ultra soul", "Lemon", "HANABI"]}, {"q": "「夜に駆ける」を歌っているアーティストは？", "a": "YOASOBI", "c": ["中島みゆき", "SMAP", "YOASOBI", "RADWIMPS"]}, {"q": "SMAP の代表曲として有名なのは？", "a": "世界に一つだけの花", "c": ["Pretender", "Wherever you are", "HOWEVER", "世界に一つだけの花"]}, {"q": "「RPG」を歌っているアーティストは？", "a": "SEKAI NO OWARI", "c": ["Ado", "BLACKPINK", "SEKAI NO OWARI", "安室奈美恵"]}, {"q": "ゆず の代表曲として有名なのは？", "a": "栄光の架橋", "c": ["栄光の架橋", "白日", "夜に駆ける", "Pretender"]}, {"q": "「Love so sweet」を歌っているアーティストは？", "a": "嵐", "c": ["NiziU", "L'Arc〜en〜Ciel", "スピッツ", "嵐"]}, {"q": "米津玄師 の代表曲として有名なのは？", "a": "Lemon", "c": ["世界に一つだけの花", "Secret of my heart", "ポリリズム", "Lemon"]}, {"q": "「白日」を歌っているアーティストは？", "a": "King Gnu", "c": ["King Gnu", "AKB48", "Vaundy", "NiziU"]}, {"q": "宇多田ヒカル の代表曲として有名なのは？", "a": "First Love", "c": ["白日", "First Love", "RPG", "Pretender"]}, {"q": "「Secret of my heart」を歌っているアーティストは？", "a": "倉木麻衣", "c": ["MISIA", "秦基博", "Official髭男dism", "倉木麻衣"]}, {"q": "GLAY の代表曲として有名なのは？", "a": "HOWEVER", "c": ["Secret of my heart", "HOWEVER", "RPG", "夜に駆ける"]}, {"q": "「水平線」を歌っているアーティストは？", "a": "back number", "c": ["back number", "サカナクション", "ゆず", "TUBE"]}, {"q": "嵐 の代表曲として有名なのは？", "a": "Love so sweet", "c": ["水平線", "夜に駆ける", "First Love", "Love so sweet"]}, {"q": "「Love so sweet」を歌っているアーティストは？", "a": "嵐", "c": ["SMAP", "米津玄師", "嵐", "秦基博"]}, {"q": "Perfume の代表曲として有名なのは？", "a": "ポリリズム", "c": ["HANABI", "ポリリズム", "HOWEVER", "水平線"]}, {"q": "「Pretender」を歌っているアーティストは？", "a": "Official髭男dism", "c": ["BLACKPINK", "Official髭男dism", "AKB48", "福山雅治"]}, {"q": "宇多田ヒカル の代表曲として有名なのは？", "a": "First Love", "c": ["ultra soul", "Wherever you are", "First Love", "RPG"]}, {"q": "「ultra soul」を歌っているアーティストは？", "a": "B'z", "c": ["B'z", "SEKAI NO OWARI", "TUBE", "いきものがかり"]}, {"q": "嵐 の代表曲として有名なのは？", "a": "Love so sweet", "c": ["ポリリズム", "HOWEVER", "Love so sweet", "RPG"]}, {"q": "「Love so sweet」を歌っているアーティストは？", "a": "嵐", "c": ["嵐", "浜崎あゆみ", "乃木坂46", "YOASOBI"]}, {"q": "米津玄師 の代表曲として有名なのは？", "a": "Lemon", "c": ["Secret of my heart", "Lemon", "Wherever you are", "Love so sweet"]}, {"q": "「白日」を歌っているアーティストは？", "a": "King Gnu", "c": ["Mrs. GREEN APPLE", "優里", "King Gnu", "Official髭男dism"]}, {"q": "GLAY の代表曲として有名なのは？", "a": "HOWEVER", "c": ["白日", "Love so sweet", "HOWEVER", "Wherever you are"]}, {"q": "「前前前世」を歌っているアーティストは？", "a": "RADWIMPS", "c": ["L'Arc〜en〜Ciel", "サカナクション", "Official髭男dism", "RADWIMPS"]}, {"q": "米津玄師 の代表曲として有名なのは？", "a": "Lemon", "c": ["Secret of my heart", "RPG", "Lemon", "白日"]}, {"q": "「ポリリズム」を歌っているアーティストは？", "a": "Perfume", "c": ["Perfume", "浜崎あゆみ", "ELT", "Ado"]}, {"q": "back number の代表曲として有名なのは？", "a": "水平線", "c": ["紅", "前前前世", "RPG", "水平線"]}, {"q": "「HOWEVER」を歌っているアーティストは？", "a": "GLAY", "c": ["福山雅治", "DREAMS COME TRUE", "中島みゆき", "GLAY"]}, {"q": "SEKAI NO OWARI の代表曲として有名なのは？", "a": "RPG", "c": ["First Love", "HANABI", "RPG", "Lemon"]}, {"q": "「Lemon」を歌っているアーティストは？", "a": "米津玄師", "c": ["Perfume", "SEKAI NO OWARI", "Official髭男dism", "米津玄師"]}, {"q": "King Gnu の代表曲として有名なのは？", "a": "白日", "c": ["白日", "ポリリズム", "栄光の架橋", "うっせぇわ"]}, {"q": "「HOWEVER」を歌っているアーティストは？", "a": "GLAY", "c": ["椎名林檎", "Official髭男dism", "GLAY", "BLACKPINK"]}, {"q": "宇多田ヒカル の代表曲として有名なのは？", "a": "First Love", "c": ["うっせぇわ", "ポリリズム", "紅", "First Love"]}, {"q": "「HOWEVER」を歌っているアーティストは？", "a": "GLAY", "c": ["GLAY", "サザンオールスターズ", "ポルノグラフィティ", "SMAP"]}, {"q": "GLAY の代表曲として有名なのは？", "a": "HOWEVER", "c": ["Wherever you are", "HOWEVER", "水平線", "HANABI"]}, {"q": "「Love so sweet」を歌っているアーティストは？", "a": "嵐", "c": ["米津玄師", "嵐", "Mr.Children", "平井堅"]}, {"q": "B'z の代表曲として有名なのは？", "a": "ultra soul", "c": ["うっせぇわ", "紅", "ultra soul", "First Love"]}, {"q": "「夜に駆ける」を歌っているアーティストは？", "a": "YOASOBI", "c": ["あいみょん", "YOASOBI", "NiziU", "ONE OK ROCK"]}, {"q": "ONE OK ROCK の代表曲として有名なのは？", "a": "Wherever you are", "c": ["チェリー", "Wherever you are", "HOWEVER", "Love so sweet"]}, {"q": "「紅」を歌っているアーティストは？", "a": "X JAPAN", "c": ["NiziU", "SMAP", "X JAPAN", "Ado"]}, {"q": "嵐 の代表曲として有名なのは？", "a": "Love so sweet", "c": ["チェリー", "ポリリズム", "Love so sweet", "紅"]}, {"q": "「チェリー」を歌っているアーティストは？", "a": "スピッツ", "c": ["SEKAI NO OWARI", "ELT", "椎名林檎", "スピッツ"]}, {"q": "Official髭男dism の代表曲として有名なのは？", "a": "Pretender", "c": ["白日", "Pretender", "前前前世", "Love so sweet"]}, {"q": "「世界に一つだけの花」を歌っているアーティストは？", "a": "SMAP", "c": ["SMAP", "平井堅", "B'z", "ZARD"]}, {"q": "スピッツ の代表曲として有名なのは？", "a": "チェリー", "c": ["チェリー", "HOWEVER", "Secret of my heart", "Wherever you are"]}, {"q": "「RPG」を歌っているアーティストは？", "a": "SEKAI NO OWARI", "c": ["SEKAI NO OWARI", "Perfume", "いきものがかり", "BLACKPINK"]}, {"q": "back number の代表曲として有名なのは？", "a": "水平線", "c": ["Love so sweet", "Pretender", "夜に駆ける", "水平線"]}, {"q": "「First Love」を歌っているアーティストは？", "a": "宇多田ヒカル", "c": ["優里", "DREAMS COME TRUE", "宇多田ヒカル", "aiko"]}, {"q": "Perfume の代表曲として有名なのは？", "a": "ポリリズム", "c": ["世界に一つだけの花", "夜に駆ける", "ポリリズム", "チェリー"]}, {"q": "「夜に駆ける」を歌っているアーティストは？", "a": "YOASOBI", "c": ["平井堅", "YOASOBI", "倉木麻衣", "サカナクション"]}, {"q": "米津玄師 の代表曲として有名なのは？", "a": "Lemon", "c": ["Wherever you are", "Lemon", "ultra soul", "水平線"]}, {"q": "「Wherever you are」を歌っているアーティストは？", "a": "ONE OK ROCK", "c": ["Official髭男dism", "TUBE", "ONE OK ROCK", "L'Arc〜en〜Ciel"]}, {"q": "King Gnu の代表曲として有名なのは？", "a": "白日", "c": ["ポリリズム", "ultra soul", "HANABI", "白日"]}, {"q": "「ポリリズム」を歌っているアーティストは？", "a": "Perfume", "c": ["YOASOBI", "Perfume", "宇多田ヒカル", "倉木麻衣"]}, {"q": "SMAP の代表曲として有名なのは？", "a": "世界に一つだけの花", "c": ["HANABI", "紅", "ポリリズム", "世界に一つだけの花"]}, {"q": "「紅」を歌っているアーティストは？", "a": "X JAPAN", "c": ["米津玄師", "BTS", "L'Arc〜en〜Ciel", "X JAPAN"]}, {"q": "嵐 の代表曲として有名なのは？", "a": "Love so sweet", "c": ["前前前世", "Love so sweet", "First Love", "ポリリズム"]}, {"q": "「HANABI」を歌っているアーティストは？", "a": "Mr.Children", "c": ["L'Arc〜en〜Ciel", "Mr.Children", "ELT", "嵐"]}, {"q": "SMAP の代表曲として有名なのは？", "a": "世界に一つだけの花", "c": ["チェリー", "HOWEVER", "紅", "世界に一つだけの花"]}, {"q": "「Wherever you are」を歌っているアーティストは？", "a": "ONE OK ROCK", "c": ["Ado", "ONE OK ROCK", "Vaundy", "aiko"]}, {"q": "倉木麻衣 の代表曲として有名なのは？", "a": "Secret of my heart", "c": ["Secret of my heart", "世界に一つだけの花", "紅", "前前前世"]}, {"q": "「白日」を歌っているアーティストは？", "a": "King Gnu", "c": ["平井堅", "RADWIMPS", "SEKAI NO OWARI", "King Gnu"]}, {"q": "スピッツ の代表曲として有名なのは？", "a": "チェリー", "c": ["夜に駆ける", "うっせぇわ", "チェリー", "世界に一つだけの花"]}, {"q": "「紅」を歌っているアーティストは？", "a": "X JAPAN", "c": ["L'Arc〜en〜Ciel", "ゆず", "X JAPAN", "ONE OK ROCK"]}, {"q": "スピッツ の代表曲として有名なのは？", "a": "チェリー", "c": ["世界に一つだけの花", "ポリリズム", "チェリー", "白日"]}, {"q": "「RPG」を歌っているアーティストは？", "a": "SEKAI NO OWARI", "c": ["Ado", "SEKAI NO OWARI", "嵐", "ORANGE RANGE"]}, {"q": "宇多田ヒカル の代表曲として有名なのは？", "a": "First Love", "c": ["HOWEVER", "栄光の架橋", "前前前世", "First Love"]}, {"q": "「うっせぇわ」を歌っているアーティストは？", "a": "Ado", "c": ["aiko", "嵐", "MISIA", "Ado"]}, {"q": "Mr.Children の代表曲として有名なのは？", "a": "HANABI", "c": ["チェリー", "HANABI", "Wherever you are", "紅"]}, {"q": "「世界に一つだけの花」を歌っているアーティストは？", "a": "SMAP", "c": ["AKB48", "ELT", "SMAP", "ポルノグラフィティ"]}, {"q": "ゆず の代表曲として有名なのは？", "a": "栄光の架橋", "c": ["Love so sweet", "栄光の架橋", "Wherever you are", "ポリリズム"]}, {"q": "「白日」を歌っているアーティストは？", "a": "King Gnu", "c": ["back number", "King Gnu", "X JAPAN", "福山雅治"]}, {"q": "米津玄師 の代表曲として有名なのは？", "a": "Lemon", "c": ["紅", "HOWEVER", "水平線", "Lemon"]}, {"q": "「栄光の架橋」を歌っているアーティストは？", "a": "ゆず", "c": ["サザンオールスターズ", "RADWIMPS", "ゆず", "安室奈美恵"]}, {"q": "X JAPAN の代表曲として有名なのは？", "a": "紅", "c": ["前前前世", "紅", "Love so sweet", "水平線"]}, {"q": "「夜に駆ける」を歌っているアーティストは？", "a": "YOASOBI", "c": ["RADWIMPS", "サザンオールスターズ", "YOASOBI", "米津玄師"]}, {"q": "ゆず の代表曲として有名なのは？", "a": "栄光の架橋", "c": ["水平線", "HOWEVER", "栄光の架橋", "ポリリズム"]}, {"q": "「Love so sweet」を歌っているアーティストは？", "a": "嵐", "c": ["嵐", "いきものがかり", "Perfume", "サカナクション"]}, {"q": "B'z の代表曲として有名なのは？", "a": "ultra soul", "c": ["水平線", "前前前世", "夜に駆ける", "ultra soul"]}, {"q": "「うっせぇわ」を歌っているアーティストは？", "a": "Ado", "c": ["X JAPAN", "宇多田ヒカル", "倉木麻衣", "Ado"]}, {"q": "back number の代表曲として有名なのは？", "a": "水平線", "c": ["RPG", "夜に駆ける", "ポリリズム", "水平線"]}, {"q": "「うっせぇわ」を歌っているアーティストは？", "a": "Ado", "c": ["TUBE", "Ado", "いきものがかり", "安室奈美恵"]}, {"q": "Perfume の代表曲として有名なのは？", "a": "ポリリズム", "c": ["前前前世", "ポリリズム", "Lemon", "ultra soul"]}, {"q": "「Pretender」を歌っているアーティストは？", "a": "Official髭男dism", "c": ["SMAP", "Official髭男dism", "King Gnu", "サザンオールスターズ"]}, {"q": "Ado の代表曲として有名なのは？", "a": "うっせぇわ", "c": ["うっせぇわ", "世界に一つだけの花", "前前前世", "RPG"]}, {"q": "「紅」を歌っているアーティストは？", "a": "X JAPAN", "c": ["乃木坂46", "GLAY", "安室奈美恵", "X JAPAN"]}, {"q": "Official髭男dism の代表曲として有名なのは？", "a": "Pretender", "c": ["First Love", "夜に駆ける", "Pretender", "栄光の架橋"]}, {"q": "「白日」を歌っているアーティストは？", "a": "King Gnu", "c": ["L'Arc〜en〜Ciel", "X JAPAN", "King Gnu", "中島みゆき"]}, {"q": "米津玄師 の代表曲として有名なのは？", "a": "Lemon", "c": ["HOWEVER", "Wherever you are", "夜に駆ける", "Lemon"]}, {"q": "「Pretender」を歌っているアーティストは？", "a": "Official髭男dism", "c": ["YOASOBI", "乃木坂46", "Official髭男dism", "BLACKPINK"]}, {"q": "倉木麻衣 の代表曲として有名なのは？", "a": "Secret of my heart", "c": ["Secret of my heart", "夜に駆ける", "世界に一つだけの花", "Pretender"]}, {"q": "「夜に駆ける」を歌っているアーティストは？", "a": "YOASOBI", "c": ["Mr.Children", "優里", "YOASOBI", "AKB48"]}, {"q": "King Gnu の代表曲として有名なのは？", "a": "白日", "c": ["世界に一つだけの花", "Wherever you are", "白日", "ultra soul"]}, {"q": "「HOWEVER」を歌っているアーティストは？", "a": "GLAY", "c": ["RADWIMPS", "米津玄師", "GLAY", "TUBE"]}, {"q": "back number の代表曲として有名なのは？", "a": "水平線", "c": ["Secret of my heart", "夜に駆ける", "HOWEVER", "水平線"]}, {"q": "「紅」を歌っているアーティストは？", "a": "X JAPAN", "c": ["ZARD", "B'z", "X JAPAN", "King Gnu"]}, {"q": "GLAY の代表曲として有名なのは？", "a": "HOWEVER", "c": ["世界に一つだけの花", "HOWEVER", "ultra soul", "Love so sweet"]}, {"q": "「紅」を歌っているアーティストは？", "a": "X JAPAN", "c": ["X JAPAN", "Superfly", "Ado", "嵐"]}, {"q": "嵐 の代表曲として有名なのは？", "a": "Love so sweet", "c": ["Love so sweet", "前前前世", "世界に一つだけの花", "ultra soul"]}, {"q": "「First Love」を歌っているアーティストは？", "a": "宇多田ヒカル", "c": ["スピッツ", "宇多田ヒカル", "浜崎あゆみ", "AKB48"]}, {"q": "back number の代表曲として有名なのは？", "a": "水平線", "c": ["白日", "Secret of my heart", "紅", "水平線"]}, {"q": "「Pretender」を歌っているアーティストは？", "a": "Official髭男dism", "c": ["優里", "Official髭男dism", "AKB48", "宇多田ヒカル"]}, {"q": "GLAY の代表曲として有名なのは？", "a": "HOWEVER", "c": ["水平線", "栄光の架橋", "チェリー", "HOWEVER"]}, {"q": "「前前前世」を歌っているアーティストは？", "a": "RADWIMPS", "c": ["RADWIMPS", "乃木坂46", "MISIA", "秦基博"]}, {"q": "米津玄師 の代表曲として有名なのは？", "a": "Lemon", "c": ["チェリー", "前前前世", "Lemon", "ultra soul"]}, {"q": "「前前前世」を歌っているアーティストは？", "a": "RADWIMPS", "c": ["RADWIMPS", "MISIA", "ゆず", "ポルノグラフィティ"]}, {"q": "YOASOBI の代表曲として有名なのは？", "a": "夜に駆ける", "c": ["栄光の架橋", "ポリリズム", "世界に一つだけの花", "夜に駆ける"]}, {"q": "「白日」を歌っているアーティストは？", "a": "King Gnu", "c": ["Mrs. GREEN APPLE", "BLACKPINK", "King Gnu", "back number"]}, {"q": "YOASOBI の代表曲として有名なのは？", "a": "夜に駆ける", "c": ["夜に駆ける", "Lemon", "チェリー", "栄光の架橋"]}, {"q": "「Lemon」を歌っているアーティストは？", "a": "米津玄師", "c": ["米津玄師", "ポルノグラフィティ", "RADWIMPS", "Mr.Children"]}, {"q": "Perfume の代表曲として有名なのは？", "a": "ポリリズム", "c": ["栄光の架橋", "ポリリズム", "Secret of my heart", "前前前世"]}, {"q": "「Pretender」を歌っているアーティストは？", "a": "Official髭男dism", "c": ["Official髭男dism", "サカナクション", "NiziU", "L'Arc〜en〜Ciel"]}, {"q": "宇多田ヒカル の代表曲として有名なのは？", "a": "First Love", "c": ["First Love", "紅", "水平線", "世界に一つだけの花"]}, {"q": "「白日」を歌っているアーティストは？", "a": "King Gnu", "c": ["BLACKPINK", "King Gnu", "ELT", "MISIA"]}, {"q": "King Gnu の代表曲として有名なのは？", "a": "白日", "c": ["白日", "チェリー", "Wherever you are", "紅"]}, {"q": "「水平線」を歌っているアーティストは？", "a": "back number", "c": ["back number", "Mrs. GREEN APPLE", "MISIA", "Vaundy"]}, {"q": "SMAP の代表曲として有名なのは？", "a": "世界に一つだけの花", "c": ["RPG", "世界に一つだけの花", "紅", "HOWEVER"]}, {"q": "「白日」を歌っているアーティストは？", "a": "King Gnu", "c": ["Mr.Children", "ポルノグラフィティ", "ゆず", "King Gnu"]}, {"q": "Ado の代表曲として有名なのは？", "a": "うっせぇわ", "c": ["チェリー", "水平線", "前前前世", "うっせぇわ"]}];
+
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = false;
+
+function shuffle(array){
+for(let i=array.length-1;i>0;i--){
+const j=Math.floor(Math.random()*(i+1));
+[array[i],array[j]]=[array[j],array[i]];
+}
+return array;
+}
+
+function startQuiz(){
+const map = new Map();
+
+quizData.forEach(q => {
+if(!map.has(q.q)) map.set(q.q,q);
+});
+
+questions = shuffle([...map.values()]).slice(0,50);
+
+current=0;
+score=0;
+
+document.getElementById("startScreen").classList.add("hidden");
+document.getElementById("resultScreen").classList.add("hidden");
+document.getElementById("quizScreen").classList.remove("hidden");
+
+showQuestion();
+}
+
+function showQuestion(){
+answered=false;
+
+const q = questions[current];
+
+document.getElementById("progress").textContent =
+`問題 ${current+1} / ${questions.length}`;
+
+document.getElementById("question").textContent = q.q;
+document.getElementById("status").textContent = "";
+
+const choices = document.getElementById("choices");
+choices.innerHTML = "";
+
+shuffle([...q.c]).forEach(choice => {
+const btn = document.createElement("button");
+btn.className = "choice-btn";
+btn.textContent = choice;
+btn.onclick = () => answer(btn, choice, q.a);
+choices.appendChild(btn);
+});
+}
+
+function answer(button, selected, correct){
+if(answered) return;
+answered=true;
+
+const buttons=document.querySelectorAll(".choice-btn");
+
+buttons.forEach(btn=>{
+btn.disabled=true;
+if(btn.textContent===correct){
+btn.classList.add("correct");
+}
+});
+
+if(selected===correct){
+score++;
+button.classList.add("correct");
+document.getElementById("status").textContent="正解！";
+} else {
+button.classList.add("wrong");
+document.getElementById("status").textContent=`不正解！ 正解は「${correct}」`;
+}
+
+setTimeout(()=>{
+current++;
+if(current<questions.length){
+showQuestion();
+} else {
+showResult();
+}
+},1000);
+}
+
+function showResult(){
+document.getElementById("quizScreen").classList.add("hidden");
+document.getElementById("resultScreen").classList.remove("hidden");
+document.getElementById("resultText").textContent =
+`50問中 ${score}問正解！`;
+}
+</script>
+
+</body>
+</html>
